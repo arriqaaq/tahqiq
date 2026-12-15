@@ -1,0 +1,45 @@
+expect = "valid"
+
+[target]
+name = "toyrepl"
+topology = "cluster"
+nodes = 3
+[target.server]
+command = "toyrepl-server"
+args = ["--id", "{node}", "--listen", "{addr}:7000", "--data", "{data}",
+        "--peers", "{peers:node=addr:7000}", "--sync", "{engine:sync}",
+        "--buggify", "{buggify}", "--seed", "{seed}",
+        "--heartbeat-ms", "50", "--election-ms", "500"]
+ready = { via = "port", port = 7000, timeout = "20s" }
+refusals = { 3 = "CorruptLog" }
+clock = "preload"
+[target.client]
+driver = "toyrepl-client"
+per_node = 1
+sessions_per_driver = 2
+endpoint = "{addr}:7000"
+[target.engine]
+sync = "always"
+
+[workload]
+name = "register"
+profile = "tiny"
+shape = "autocommit"
+
+[disk]
+
+[faults]
+packages = ["partition", "kill", "rot"]
+[faults.timing]
+gap = ["1s", "3s"]
+hold = ["200ms", "1s"]
+[faults.rot]
+kinds = ["bit", "byte", "junk", "zero"]
+down = 1.0
+budget = 6
+spread = "helical"
+lag = true
+
+[schedule]
+drive = "10s"
+deadline = "2s"

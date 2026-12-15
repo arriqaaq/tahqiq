@@ -1,0 +1,62 @@
+expect = "valid"
+buggify.torn-accept = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+isolation = { pick = ["snapshot", "serializable"] }
+checkpoint_every = { pick = [0, 16, 256] }
+sync = { pick = ["always", "every-n", "never"] }
+sync_every = { range = [1, 64], favour = "edges" }
+records = "located"
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[disk]
+sector = 512
+fs = "ext4-ordered"
+capacity = "64MiB"
+
+[faults]
+packages = ["kill", "power", "io-error", "rot", "disk-full", "maintain", "shutdown", "upgrade"]
+swarm = true
+[faults.kill]
+min = "300ms"
+max = "2s"
+recovery = 0.2
+after_ack = 0.0
+[faults.power]
+chance = 0.5
+[faults.rot]
+kinds = ["bit", "byte"]
+zones = [{ class = "wal", tail = 4096 }]
+down = 0.0
+live = 0.0
+read = 1.0
+transient = 0.5
+budget = 4
+[faults.disk-full]
+chance = 0.002
+[faults.maintain]
+min = "20ms"
+max = "300ms"
+kill = 0.3
+[faults.shutdown]
+min = "200ms"
+max = "1s"
+kill = 0.3
+[faults.upgrade]
+driver = "toykv-next"
+chance = 0.3
+
+[schedule]
+workers = 5
+incarnations = 8
+drive = "6s"

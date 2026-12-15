@@ -1,0 +1,31 @@
+[package]
+name = "disk"
+description = "The disk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tahqiq-disk-fixture"
+path = "fixture/main.rs"
+test = false
+doc = false
+
+[dependencies]
+assert = { workspace = true }
+ciborium = { workspace = true }
+crc32c = { workspace = true }
+serde = { workspace = true }
+random = { workspace = true }
+types = { workspace = true }
+wire = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+fuser = { workspace = true }
+libc = { workspace = true }
+rustix = { workspace = true, features = ["event", "fs", "mount", "net", "process", "thread"] }
+
+[lints]
+workspace = true

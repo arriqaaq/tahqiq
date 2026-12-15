@@ -1,0 +1,34 @@
+expect = "valid"
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+isolation = "snapshot"
+checkpoint_every = 0
+sync = "always"
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[faults]
+packages = ["kill", "shutdown"]
+[faults.kill]
+min = "500ms"
+max = "3s"
+recovery = 0.0
+after_ack = 0.0
+[faults.shutdown]
+min = "50ms"
+max = "400ms"
+kill = 0.3
+
+[schedule]
+workers = 5
+incarnations = 8
+drive = "5s"

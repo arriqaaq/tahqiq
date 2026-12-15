@@ -1,0 +1,59 @@
+[package]
+name = "target"
+description = "Target specs and topologies, launch templates, node lifecycle, the client driver pool, readiness, and driver conformance checking"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tahqiq-target-fixture"
+path = "fixture/sdk.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "tahqiq-target-raw"
+path = "fixture/raw.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "tahqiq-target-hand"
+path = "fixture/hand.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "tahqiq-target-server"
+path = "fixture/cluster_server.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "tahqiq-target-client"
+path = "fixture/cluster_client.rs"
+test = false
+doc = false
+
+[dependencies]
+assert = { workspace = true }
+disk = { workspace = true }
+driver = { workspace = true }
+net = { workspace = true }
+proc = { workspace = true }
+random = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+toml = { workspace = true }
+types = { workspace = true }
+wire = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { workspace = true }
+rustix = { workspace = true, features = ["event", "net"] }
+
+[lints]
+workspace = true

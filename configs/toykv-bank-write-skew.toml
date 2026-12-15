@@ -1,0 +1,35 @@
+expect = { class = ["overdraft", "G2-item"] }
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+
+[workload]
+name = "bank"
+profile = "default"
+pairs = 1
+balance = 20
+max_transfer = 15
+check_models = ["serializable"]
+weights = { transfer = 1.0, withdraw = 6.0, snapshot = 1.0 }
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "100ms"
+max = "1s"
+recovery = 0.1
+after_ack = 0.02
+
+[schedule]
+workers = 4
+incarnations = 6
+drive = "5s"

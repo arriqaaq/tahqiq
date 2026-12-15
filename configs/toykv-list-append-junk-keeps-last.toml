@@ -1,0 +1,37 @@
+expect = { class = ["range-delete-incomplete", "lost-update", "resurrected", "torn-transaction", "lost-dependency", "internal", "G1b", "G-single-item-realtime", "G-single-item"] }
+buggify.range-delete-keeps-last = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = { pick = ["snapshot", "serializable"] }
+checkpoint_every = 0
+
+[workload]
+name = "list-append"
+profile = "default"
+appends_per_key = 64
+delete_retired = true
+junk = 3
+junk_share = 0.5
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "1ms"
+max = "1s"
+recovery = 0.3
+after_ack = 0.02
+
+[schedule]
+workers = 5
+incarnations = 8
+drive = "5s"
+deadline = "10s"
+max_vacuous = 5

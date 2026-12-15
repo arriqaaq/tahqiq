@@ -1,0 +1,64 @@
+:root {
+  --bg: #fcfcfb; --fg: #1d1d1f; --muted: #6b6b70; --line: #d8d8dc; --panel: #f2f2f0;
+  --ok: #2f7d4f; --fail: #b8562a; --info: #7b5cc4; --open: #8a8a90; --bad: #c62828;
+  --fault: #d9480f; --band: rgba(217, 72, 15, 0.13); --part: rgba(30, 100, 200, 0.16);
+  --phase-a: rgba(120, 120, 130, 0.06); --phase-b: rgba(120, 120, 130, 0.13); --note: #1e64c8;
+  --life: #9ab8a6; --down: #e9e2d8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18181a; --fg: #e8e8ea; --muted: #a0a0a8; --line: #3a3a40; --panel: #222226;
+    --ok: #5cbf83; --fail: #e08a5c; --info: #a990e6; --open: #77777f; --bad: #ff6b6b;
+    --fault: #ff8a50; --band: rgba(255, 138, 80, 0.18); --part: rgba(90, 160, 255, 0.2);
+    --phase-a: rgba(200, 200, 210, 0.05); --phase-b: rgba(200, 200, 210, 0.11); --note: #6fa8ff;
+    --life: #4d6e5a; --down: #3a332b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 16px 0 6px; }
+nav a { margin-right: 12px; color: var(--note); text-decoration: none; }
+main { padding: 0 16px 32px; max-width: 1200px; }
+section { margin-top: 24px; }
+table { border-collapse: collapse; margin: 6px 0; display: block; overflow-x: auto; max-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 3px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+code, pre, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+pre { background: var(--panel); padding: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+.muted { color: var(--muted); }
+.bad { color: var(--bad); font-weight: 600; }
+.good { color: var(--ok); font-weight: 600; }
+.finding { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; margin: 10px 0; }
+.finding.invalid { border-left-color: var(--bad); }
+.finding.unknown { border-left-color: var(--info); }
+details > summary { cursor: pointer; }
+svg.chart { width: 100%; height: auto; display: block; margin: 6px 0; }
+svg text { fill: var(--fg); font-size: 11px; }
+svg text.tick, svg text.label { fill: var(--muted); font-size: 10px; }
+svg text.step { font-size: 9px; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.ok { fill: var(--ok); } .fail { fill: var(--fail); } .info { fill: var(--info); } .open { fill: var(--open); }
+.op-ok { fill: var(--ok); } .op-fail { fill: var(--fail); } .op-info { fill: var(--info); } .op-open { fill: var(--open); }
+.line-ok { stroke: var(--ok); fill: none; stroke-width: 1.5; }
+.line-fail { stroke: var(--fail); fill: none; stroke-width: 1.5; }
+.line-info { stroke: var(--info); fill: none; stroke-width: 1.5; }
+.line-open { stroke: var(--open); fill: none; stroke-width: 1.5; }
+.life { fill: var(--life); } .down { fill: var(--down); }
+.band { fill: var(--band); } .part { fill: var(--part); }
+.phase-a { fill: var(--phase-a); } .phase-b { fill: var(--phase-b); }
+.mark { stroke: var(--fault); stroke-width: 1.5; } .note { fill: var(--note); }
+.found { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.edge { stroke: var(--fg); stroke-width: 1.3; fill: none; }
+.vertex { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.arrow { fill: var(--fg); }
+.lin { fill: var(--panel); stroke: var(--muted); stroke-width: 1; }
+.lin.placed { fill: rgba(47, 125, 79, 0.28); stroke: var(--ok); }
+.lin.stuck { fill: rgba(198, 40, 40, 0.22); stroke: var(--bad); stroke-width: 1.6; }
+.lin.open { stroke-dasharray: 3 2; }
+svg line.grow { stroke: var(--note); stroke-width: 1.5; }

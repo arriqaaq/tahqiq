@@ -1,0 +1,25 @@
+expect = { class = "recovery-hung" }
+buggify.hang-on-open = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "2s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[faults]
+packages = ["kill"]
+
+[schedule]
+workers = 5
+drive = "3s"

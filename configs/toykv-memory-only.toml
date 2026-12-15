@@ -1,0 +1,31 @@
+expect = { class = "lost-write" }
+buggify.memory-only = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "100ms"
+max = "1s"
+recovery = 0.0
+after_ack = 0.0
+
+[schedule]
+workers = 5
+incarnations = 4
+drive = "5s"

@@ -1,0 +1,16 @@
+[package]
+name = "assert"
+description = "Property macros (`always!`, `sometimes!`, `reachable!`, …) with a link-time catalog and a JSON-lines emitter, usable by drivers and by Tahqiq itself"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+linkme = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

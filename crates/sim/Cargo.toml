@@ -1,0 +1,18 @@
+[package]
+name = "sim"
+description = "Reference databases that produce histories with known verdicts, for testing the checkers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ciborium = { workspace = true }
+history = { workspace = true }
+random = { workspace = true }
+serde = { workspace = true }
+types = { workspace = true }
+
+[lints]
+workspace = true

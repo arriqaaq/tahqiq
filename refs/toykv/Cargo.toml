@@ -1,0 +1,20 @@
+[package]
+name = "toykv"
+description = "A reference embedded key-value store and its driver, with planted defects, for testing Tahqiq"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+next = []
+
+[dependencies]
+crc32c = { workspace = true }
+driver = { workspace = true }
+serde = { workspace = true }
+types = { workspace = true }
+
+[lints]
+workspace = true

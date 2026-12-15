@@ -1,0 +1,45 @@
+expect = "invalid"
+buggify.skip-fsync = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+isolation = "snapshot"
+checkpoint_every = 0
+sync = "always"
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[disk]
+sector = 512
+fs = "ext4-ordered"
+
+[ballast]
+workers = 1
+batch = [1, 4]
+value_bytes = [256, 8192]
+rewrite = 0.5
+read = 0.4
+cap = 64
+
+[faults]
+packages = ["kill", "power"]
+[faults.kill]
+min = "50ms"
+max = "700ms"
+recovery = 0.0
+after_ack = 0.05
+[faults.power]
+chance = 1.0
+
+[schedule]
+workers = 4
+incarnations = 4
+drive = "5s"

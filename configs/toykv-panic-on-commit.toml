@@ -1,0 +1,23 @@
+expect = { class = "crash" }
+buggify.panic-on-commit = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[schedule]
+workers = 5
+incarnations = 3
+drive = "3s"

@@ -1,0 +1,31 @@
+expect = "invalid"
+buggify.stale-read = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 1
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = { pick = ["snapshot", "serializable"] }
+checkpoint_every = 0
+
+[workload]
+name = "model"
+profile = "default"
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "500ms"
+max = "2s"
+recovery = 0.1
+after_ack = 0.02
+
+[schedule]
+workers = 1
+incarnations = 6
+drive = "10s"

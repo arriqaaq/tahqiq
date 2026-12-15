@@ -1,0 +1,35 @@
+expect = { class = "lost-dependency" }
+buggify.ack-ignores-deps = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = { pick = ["snapshot", "serializable"] }
+checkpoint_every = 0
+
+[workload]
+name = "acks"
+ack_now = 0.0
+ack_later = 0.0
+ack_never = 1.0
+reader_two_step = 0.0
+reader_writes = 0.0
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "300ms"
+max = "1s"
+recovery = 0.1
+after_ack = 0.05
+
+[schedule]
+workers = 4
+incarnations = 6
+drive = "5s"

@@ -1,0 +1,73 @@
+[workspace]
+resolver = "3"
+members = ["crates/assert", "crates/check", "crates/clock", "crates/clockpage", "crates/disk", "crates/driver", "crates/faults", "crates/fsref", "crates/generators", "crates/histcheck", "crates/history", "crates/net", "crates/proc", "crates/random", "crates/report", "crates/run", "crates/sim", "crates/tahqiq", "crates/target", "crates/types", "crates/validate", "crates/wire", "crates/workloads", "refs/toykv", "refs/toyrepl"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+publish = false
+repository = "https://github.com/arriqaaq/tahqiq"
+
+[workspace.dependencies]
+types = { path = "crates/types" }
+random = { path = "crates/random" }
+clockpage = { path = "crates/clockpage" }
+wire = { path = "crates/wire" }
+assert = { path = "crates/assert" }
+history = { path = "crates/history" }
+generators = { path = "crates/generators" }
+proc = { path = "crates/proc" }
+disk = { path = "crates/disk" }
+net = { path = "crates/net" }
+driver = { path = "crates/driver" }
+check = { path = "crates/check" }
+validate = { path = "crates/validate" }
+sim = { path = "crates/sim" }
+target = { path = "crates/target" }
+workloads = { path = "crates/workloads" }
+faults = { path = "crates/faults" }
+run = { path = "crates/run" }
+report = { path = "crates/report" }
+
+blake3 = { version = "1.8", default-features = false, features = ["pure"] }
+ciborium = "0.2.2"
+clap = { version = "4.6", features = ["derive"] }
+crc32c = "0.6.8"
+fuser = { version = "0.18", default-features = false }
+libc = "0.2.191"
+linkme = "0.3.37"
+regex = "1.12"
+rustix = "1.1.5"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1"
+signal-hook = { version = "0.4.5", default-features = false, features = ["iterator"] }
+tempfile = "3.27"
+thiserror = "2"
+tokio = { version = "1.47", default-features = false }
+toml = "0.9"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+iter_over_hash_type = "warn"
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+semicolon_if_nothing_returned = "warn"
+redundant_closure_for_method_calls = "warn"
+explicit_iter_loop = "warn"
+manual_let_else = "warn"
+needless_pass_by_value = "warn"
+cast_lossless = "warn"
+missing_safety_doc = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[profile.dev.package.validate]
+opt-level = 3

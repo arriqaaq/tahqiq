@@ -1,0 +1,24 @@
+[package]
+name = "faults"
+description = "Fault packages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+assert = { workspace = true }
+ciborium = { workspace = true }
+clockpage = { workspace = true }
+disk = { workspace = true }
+generators = { workspace = true }
+history = { workspace = true }
+net = { workspace = true }
+random = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+types = { workspace = true }
+
+[lints]
+workspace = true

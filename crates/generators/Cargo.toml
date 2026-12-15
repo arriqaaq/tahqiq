@@ -1,0 +1,15 @@
+[package]
+name = "generators"
+description = "Pure generator algebra, its context and combinators, the sans-IO interpreter state machine, and the virtual-clock simulator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+random = { workspace = true }
+types = { workspace = true }
+
+[lints]
+workspace = true

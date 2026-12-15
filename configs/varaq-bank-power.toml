@@ -1,0 +1,40 @@
+expect = "valid"
+
+[target]
+name = "varaq"
+topology = "embedded"
+[target.client]
+driver = "../target/release/varaq-tahqiq"
+sessions_per_driver = 5
+ready_timeout = "30s"
+[target.engine]
+workers = 8
+pool_pages = 256
+log_ring_mib = 32
+checkpointer = true
+durability = "durable"
+
+[workload]
+name = "bank"
+profile = "default"
+pairs = 2
+locked = 0.0
+
+[disk]
+sector = 512
+fs = "ext4-ordered"
+
+[faults]
+packages = ["kill", "power"]
+[faults.kill]
+min = "100ms"
+max = "1s"
+recovery = 0.1
+after_ack = 0.02
+[faults.power]
+chance = 0.5
+
+[schedule]
+workers = 4
+incarnations = 6
+drive = "5s"

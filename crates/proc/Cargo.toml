@@ -1,0 +1,23 @@
+[package]
+name = "proc"
+description = "Launching, killing and verifying, pausing, resuming and reaping processes, from one long-lived spawner thread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tahqiq-proc-fixture"
+path = "fixture/main.rs"
+test = false
+doc = false
+
+[dependencies]
+rustix = { workspace = true, features = ["event", "fs", "mount", "process", "thread"] }
+serde = { workspace = true }
+signal-hook = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

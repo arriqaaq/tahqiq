@@ -1,0 +1,24 @@
+expect = { class = "stall" }
+buggify.stall-writes = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+stall_ms = 60000
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[schedule]
+workers = 5
+drive = "60s"
+deadline = "10s"

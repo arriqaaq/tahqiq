@@ -1,0 +1,33 @@
+expect = { class = "scan-over-limit" }
+buggify.scan-over-limit = 1.0
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+sync = "always"
+isolation = "snapshot"
+checkpoint_every = 0
+
+[workload]
+name = "ranges"
+profile = "default"
+limit = 1.0
+weights = { get = 1.0, put = 2.0, insert = 3.0, delete = 0.5, delete_range = 0.0, scan = 4.0, count = 0.0 }
+
+[faults]
+packages = ["kill"]
+[faults.kill]
+min = "100ms"
+max = "1s"
+recovery = 0.1
+after_ack = 0.02
+
+[schedule]
+workers = 4
+incarnations = 6
+drive = "5s"

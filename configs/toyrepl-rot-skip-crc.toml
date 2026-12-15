@@ -1,0 +1,49 @@
+expect = "invalid"
+buggify.skip-crc = 1.0
+
+[target]
+name = "toyrepl"
+topology = "cluster"
+nodes = 3
+[target.server]
+command = "toyrepl-server"
+args = ["--id", "{node}", "--listen", "{addr}:7000", "--data", "{data}",
+        "--peers", "{peers:node=addr:7000}", "--sync", "{engine:sync}",
+        "--buggify", "{buggify}", "--seed", "{seed}",
+        "--heartbeat-ms", "50", "--election-ms", "500"]
+ready = { via = "port", port = 7000, timeout = "20s" }
+refusals = { 3 = "CorruptLog" }
+clock = "preload"
+[target.client]
+driver = "toyrepl-client"
+per_node = 1
+sessions_per_driver = 2
+endpoint = "{addr}:7000"
+[target.engine]
+sync = "always"
+
+[workload]
+name = "register"
+profile = "default"
+writes = 0.1
+shape = "autocommit"
+
+[disk]
+
+[faults]
+packages = ["kill", "rot"]
+[faults.kill]
+scopes = ["primaries"]
+[faults.timing]
+gap = ["500ms", "1500ms"]
+hold = ["200ms", "1s"]
+[faults.rot]
+kinds = ["bit"]
+zones = [{ tail = 2048, class = "log" }]
+down = 1.0
+budget = 12
+spread = "helical"
+
+[schedule]
+drive = "10s"
+deadline = "2s"

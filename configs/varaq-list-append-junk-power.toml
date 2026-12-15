@@ -1,0 +1,43 @@
+expect = "valid"
+
+[target]
+name = "varaq"
+topology = "embedded"
+[target.client]
+driver = "../target/release/varaq-tahqiq"
+sessions_per_driver = 5
+ready_timeout = "30s"
+[target.engine]
+workers = 8
+pool_pages = 256
+log_ring_mib = 32
+checkpointer = true
+durability = "durable"
+
+[workload]
+name = "list-append"
+profile = "default"
+appends_per_key = 16
+delete_retired = true
+junk = 4
+
+[disk]
+sector = 512
+fs = "ext4-ordered"
+
+[faults]
+packages = ["kill", "power"]
+[faults.kill]
+min = "1ms"
+max = "1s"
+recovery = 0.3
+after_ack = 0.02
+[faults.power]
+chance = 0.3
+
+[schedule]
+workers = 5
+incarnations = 10
+drive = "5s"
+deadline = "15s"
+max_vacuous = 5

@@ -1,0 +1,43 @@
+expect = "valid"
+
+[target]
+name = "toykv"
+topology = "embedded"
+[target.client]
+driver = "toykv"
+sessions_per_driver = 5
+ready_timeout = "10s"
+[target.engine]
+isolation = "snapshot"
+checkpoint_every = 0
+sync = "always"
+records = "located"
+
+[workload]
+name = "list-append"
+profile = "default"
+
+[disk]
+sector = 512
+fs = "ext4-ordered"
+
+[faults]
+packages = ["kill", "rot"]
+[faults.kill]
+min = "50ms"
+max = "700ms"
+recovery = 0.0
+after_ack = 0.05
+[faults.rot]
+kinds = ["bit", "byte"]
+zones = [{ class = "wal", tail = 4096 }]
+down = 0.0
+live = 0.0
+read = 1.0
+transient = 0.5
+budget = 4
+
+[schedule]
+workers = 5
+incarnations = 4
+drive = "5s"

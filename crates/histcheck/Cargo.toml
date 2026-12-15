@@ -1,0 +1,17 @@
+[package]
+name = "histcheck"
+description = "Tahqiq's linearizability checker for histories recorded outside Tahqiq, with certificates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+check = { workspace = true }
+validate = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true
