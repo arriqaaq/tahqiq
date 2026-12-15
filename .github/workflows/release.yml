@@ -1,0 +1,108 @@
+name: release
+
+# A release for each new workspace version: when a push to main changes Cargo.toml and no tag
+# v<version> exists yet, the Linux binaries are built for every architecture below and published
+# as a GitHub release under that tag. Run by hand to retry a version whose release failed.
+# 64-bit only: the clock library assumes a 64-bit time_t.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version=$(sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ -z "$version" ]; then
+            echo "no [workspace.package] version in Cargo.toml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        target:
+          - x86_64-unknown-linux-gnu
+          - aarch64-unknown-linux-gnu
+          - riscv64gc-unknown-linux-gnu
+          - powerpc64le-unknown-linux-gnu
+          - s390x-unknown-linux-gnu
+          - loongarch64-unknown-linux-gnu
+    env:
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+    steps:
+      - uses: actions/checkout@v4
+      # The toolchain rust-toolchain.toml pins, with the target's standard library.
+      - run: rustup show active-toolchain && rustup target add ${{ matrix.target }}
+      # cross from its main, pinned: its last release (0.2.5) has no loongarch64 image.
+      - run: |
+          cargo install cross --locked --git https://github.com/cross-rs/cross \
+            --rev 377907fe15b79d06e75477791d4bbe71ac4bf430
+      - name: Build
+        run: |
+          cross build --release --locked --target ${{ matrix.target }} \
+            -p tahqiq -p clock -p toykv -p toyrepl
+      - name: Package
+        run: |
+          name=tahqiq-${{ needs.version.outputs.version }}-${{ matrix.target }}
+          bin=target/${{ matrix.target }}/release
+          mkdir -p "dist/$name"
+          # tahqiq looks for drivers and the clock library beside its own binary.
+          cp "$bin/tahqiq" "$bin/toykv" "$bin/toyrepl-server" "$bin/toyrepl-client" \
+             "$bin/libtahqiq_clock.so" "dist/$name/"
+          cp -r configs README.md LICENSE "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS
+          gh release create "v$VERSION" *.tar.gz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Tahqiq $VERSION" \
+            --notes "Linux binaries of Tahqiq $VERSION: \`tahqiq\`, the reference drivers \`toykv\`, \`toyrepl-server\` and \`toyrepl-client\`, the clock library \`libtahqiq_clock.so\`, and \`configs/\`. Keep the files of an archive together: \`tahqiq\` looks for drivers and the clock library beside itself."
