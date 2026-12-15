@@ -235,12 +235,49 @@ pub fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
             } else if let Some(first) = linked.get(&(meta.dev(), meta.ino())) {
                 fs::hard_link(first, &target)?;
             } else {
-                fs::copy(e.path(), &target)?;
+                copy_file(&e.path(), &target)?;
                 linked.insert((meta.dev(), meta.ino()), target);
             }
         }
     }
     Ok(())
+}
+#[cfg(target_os = "linux")]
+const COPY_CHUNK: usize = 1 << 20;
+#[cfg(target_os = "linux")]
+pub fn copy_file(from: &Path, to: &Path) -> io::Result<()> {
+    use rustix::fs::{SeekFrom, seek};
+    let src = File::open(from)?;
+    let meta = src.metadata()?;
+    let len = meta.len();
+    let dst = OpenOptions::new().write(true).create(true).truncate(true).open(to)?;
+    let mut buf = Vec::new();
+    let mut at = 0;
+    while at < len {
+        let data = match seek(&src, SeekFrom::Data(at)) {
+            Ok(d) => d,
+            Err(rustix::io::Errno::NXIO) => break,
+            Err(e) => return Err(e.into()),
+        };
+        let hole = seek(&src, SeekFrom::Hole(data))?.min(len);
+        let mut off = data;
+        while off < hole {
+            let n = usize::try_from(hole - off).map_or(COPY_CHUNK, |n| n.min(COPY_CHUNK));
+            if buf.len() < n {
+                buf.resize(n, 0);
+            }
+            src.read_exact_at(&mut buf[..n], off)?;
+            dst.write_all_at(&buf[..n], off)?;
+            off += n as u64;
+        }
+        at = hole;
+    }
+    dst.set_len(len)?;
+    fs::set_permissions(to, meta.permissions())
+}
+#[cfg(not(target_os = "linux"))]
+pub fn copy_file(from: &Path, to: &Path) -> io::Result<()> {
+    fs::copy(from, to).map(|_| ())
 }
 type Done<T> = Result<(T, Vec<FsEvent>), Fail>;
 impl Inner {

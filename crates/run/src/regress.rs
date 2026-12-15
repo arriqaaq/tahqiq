@@ -78,7 +78,8 @@ fn copy_under(from: &Path, to: &Path, top: bool, rel: &[String]) -> Result<(), S
             below.push(n);
             copy_under(&src, &dst, top, &below)?;
         } else if ty.is_file() {
-            std::fs::copy(&src, &dst).map_err(|err| format!("{}: {err}", src.display()))?;
+            disk::serve::copy_file(&src, &dst)
+                .map_err(|err| format!("{}: {err}", src.display()))?;
         }
     }
     Ok(())
