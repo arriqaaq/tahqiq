@@ -2,8 +2,9 @@
 
 A black-box tester for key-value stores, embedded or distributed. Tahqiq runs the store under test
 in real processes, on a disk that fails and loses data on purpose, behind a network that partitions
-and delays, with clocks that jump. It drives the store through a driver, records every call and
-every answer, and checks the history against the contract the driver declares.
+and delays, with clocks that jump and drift. It drives the store through a driver, records every
+operation's invocation and completion, and checks the history against the contract the driver
+declares for the store.
 
 Tahqiq links none of the store's code. A target is a config file and a driver: for an embedded
 store the driver *is* the store and its client in one process; for a distributed store it is a
@@ -16,27 +17,39 @@ in any language. This repository ships a Rust SDK for writing them.
 
 ## What it does
 
-- **Faults a store meets in production.** Process kills, at chosen moments or weighted towards
-  the disk operations crash bugs hide behind. Power loss, which drops whatever the store had not
-  synced, by the rules of a filesystem profile. I/O errors, a full disk, and damage to data at
-  rest. Partitions, netem packet faults, paused processes, and clocks offset and skewed per node.
-  Clean shutdowns, upgrades between builds, and membership changes.
+- **Faults.** Process kills: at random moments, just after an acknowledgement, during recovery,
+  or at disk operations of chosen kinds. Power loss, which drops what the store had not synced.
+  Damage to data at rest: bit flips, torn and misdirected writes, stale or unreadable pages. An
+  embedded store also meets I/O errors, a full disk, clean shutdowns and upgrades between builds;
+  a cluster meets partitions, packet delay, loss, duplication and reordering (netem), paused
+  processes, clock jumps and drift per node, and membership changes.
 - **A disk with rules.** The store's files sit on a FUSE filesystem that Tahqiq serves itself. It
-  keeps what was written apart from what was synced. On a crash it builds an image a real
-  filesystem could have left behind, by one of three profiles: `ext4-ordered` (ext4 with `data=ordered`), `strict` (only
-  what POSIX promises), or `durable` (names and sizes durable at once, only page contents lost).
-- **Contracts, clause by clause.** A driver declares what its store promises for each kind and
-  scope of fault: the isolation level, what survives a kill or a power loss, which damage it
-  detects. Each run is judged against what its driver declared.
-- **Checkers you can check.** Every finding carries a certificate, and every pass a witness, that
-  an independent validator re-derives from the raw history before the verdict is given.
-- **Failures you can act on.** Every decision Tahqiq makes is drawn from seeded streams and
-  recorded, so a saved run replays. `reproduce` measures how often a failure comes back, `shrink`
-  reduces it to a smaller run and the smallest failing history, `causes` finds the faults it
-  depends on, and `handoff` packs it for the store's developers.
-- **Nothing else to install.** At run time Tahqiq calls no other program: no JVM, `iptables`,
-  `tc` or `libfaketime`. The disk, the network namespaces, the clock preload, the checkers and
-  the reports are crates in this repository.
+  keeps what was written apart from what was synced. On a power loss it builds a crash image that
+  one of three profiles allows: `ext4-ordered` (ext4 with `data=ordered`), `strict` (only what
+  POSIX promises), or `durable` (names and sizes durable at once, only page contents lost).
+- **Contracts, clause by clause.** A driver declares what its store promises: a consistency
+  model for each transaction mode, what survives each kind and scope of fault, whether it detects
+  or repairs each kind of damage, and how its timestamps are ordered. A config may pin the
+  contract from the store's documentation; a driver that declares less fails the handshake, so a
+  lenient driver cannot hide a weak store. Each run is judged against that contract, not against
+  the strongest model.
+- **Checkers you can check.** Isolation anomalies are named by Adya's phenomena (G0, G1a, G1c,
+  G-single, G2-item, with process and real-time variants), as Elle names them. A transactional or
+  linearizability finding carries a certificate, the cycle or operations that show it; a pass
+  carries a witness, the serial order, schedule or linearization the history conforms to. A
+  validator written apart from the checkers checks each against the raw history before the
+  verdict is given, and one it rejects turns the verdict into a checker error.
+- **Failures you can act on.** Every choice Tahqiq makes is drawn from a seeded stream and
+  recorded, so a saved run replays with the same choices. The store's own scheduling is not
+  Tahqiq's to choose, so `reproduce` measures how often a failure comes back. `shrink` reduces
+  it to a smaller run and a minimal failing history, `causes` removes and moves each fault to
+  find which ones the failure depends on, and `handoff` packs it for the store's developers.
+- **Nothing else to install.** At run time Tahqiq starts no program but the store and its
+  drivers: no JVM, `iptables`, `tc` or `libfaketime`. The disk, the network namespaces, the
+  clock preload, the checkers and the reports are crates in this repository.
+
+A `Valid` verdict means this run's history showed no violation of the contract, not that the
+store is correct. Testing can show that a bug is present, never that none is.
 
 ## Quick start
 
@@ -159,7 +172,8 @@ method per operation), and calls `driver::serve` from `main`. The SDK does the r
 - a panic anywhere aborts the driver, so a bug shows as the driver dying, never as a call left
   unanswered;
 - operations the driver did not declare are refused before the store is called, and a reply is
-  never stronger than what the driver declared;
+  never more certain than the driver declared: an error it did not declare goes out as
+  indefinite, an operation that may or may not have taken effect;
 - `buggify!` fires planted defects at the rates a config sets, from the run's seed.
 
 `refs/toykv` is a complete driver, and `refs/toyrepl` a client driver for a cluster. A driver in another language speaks
@@ -173,7 +187,7 @@ every rule broken, with the frames that show it.
 | `run` | Run a config: a campaign of runs, each checked. |
 | `check` | Re-check a saved run from its history. |
 | `reproduce` | Replay a saved run from its recorded decisions, until its failure has a rate or a fixed number of times. |
-| `shrink` | Reduce a saved run's failure: crash images first, then the history to the smallest sub-history that fails the same way. |
+| `shrink` | Reduce a saved run's failure: from a saved crash image where it fails in recovery, then the history to a sub-history that fails the same way and from which no single operation can be removed, then the run itself. |
 | `causes` | Find what a failure depends on, by removing and moving each fault. |
 | `enumerate` | Open every crash image worth opening at each sync of a short fault-free run. |
 | `inspect` | Open a crash image with a target's driver and verify it. |
@@ -182,7 +196,7 @@ every rule broken, with the frames that show it.
 | `report` | Write a run's `report.html` (one file, inline SVG, no script) and `report.json`. |
 | `export` | Write a run's history out for other tools. |
 | `matrix` | Run every config that plants a defect and write the table of what each came to. |
-| `selftest` | Check the checkers against reference databases, a brute-force judge and imported histories (the imported histories are not published). |
+| `selftest` | Check the checkers against simulated databases, a brute-force judge and imported histories. It needs the imported histories, which are not published, so it does not run from this repository. |
 | `driver-check` | Check a driver against the wire protocol. |
 
 ## Platforms
@@ -196,13 +210,17 @@ The minimum supported Rust version is 1.98.
 ## How it is built
 
 Tahqiq is developed against evidence that it is right. Every checker, property and fault has a
-control: a defect planted in toykv or toyrepl that must make it fire. The checkers are checked
-against reference databases whose histories have known verdicts, a brute-force judge on small
-histories, and histories from Elle, Knossos and Porcupine. Every certificate and witness goes
-through an independent validator. The disk model's `ext4-ordered` profile is compared with real
-ext4, every crash state of a recorded block log. Unit and property tests run on fixed seeds, loom
-models check the harness's own concurrency under every interleaving, and process tests drive the
-reference targets on Linux.
+control: a planted defect or a crafted history that must make it fire. The checkers are checked
+against simulated databases whose histories have known verdicts, a brute-force judge that tries
+every commit order of small histories against client-centric definitions of read committed,
+snapshot isolation, serializability and their strong variants, and histories from the test data
+of Elle, Knossos and Porcupine. Every certificate and witness goes through the validator. The disk model is checked two ways: every crash image it plans must be
+one a second model, written separately, allows; and each rule of `ext4-ordered` is checked
+against real ext4, by recording the block writes of small workloads, mounting every prefix and a
+seeded sample of reorders, and requiring each image to be one the model allows. Unit and
+property tests run on fixed seeds, loom explores every interleaving of small models of the
+concurrent code in the driver SDK and in the harness's side of the driver conversation, and
+process tests drive the reference targets on Linux.
 
 Most of that work is not in this repository. The tests, the models, the imported histories and
 the internal tools are redacted; what is published is the code, the reference targets with their
